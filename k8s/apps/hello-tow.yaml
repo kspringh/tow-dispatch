@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hello-tow
+  namespace: tow-dispatch
+  labels:
+    app: hello-tow
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hello-tow
+  template:
+    metadata:
+      labels:
+        app: hello-tow
+    spec:
+      imagePullSecrets:
+        - name: ghcr-secret
+      containers:
+        - name: hello-tow
+          image: ghcr.io/kspringh/hello-tow-py:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+          env:
+            - name: APP_VERSION
+              value: "v0.1.0"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hello-tow
+  namespace: tow-dispatch
+spec:
+  selector:
+    app: hello-tow
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8000
+  type: ClusterIP
