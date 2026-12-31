@@ -1,0 +1,19 @@
+1. elastic
+ curl -s "http://localhost:9200/_cat/indices?v"
+curl -s "http://localhost:9200/truck-locations-index/_search?pretty"
+
+
+curl -s -X GET "http://localhost:9200/truck-locations-index/_search?pretty" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "query": {
+      "bool": {
+        "must": [
+          { "term": { "status": "AVAILABLE" } },
+          { "term": { "truck_type": "FLATBED" } }
+        ]
+      }
+    }
+  }'
+
+  
