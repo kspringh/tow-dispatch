@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dispatch-api
+  namespace: tow-dispatch
+  labels:
+    app: dispatch-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dispatch-api
+  template:
+    metadata:
+      labels:
+        app: dispatch-api
+    spec:
+      imagePullSecrets:
+        - name: ghcr-secret
+      containers:
+        - name: dispatch-api
+          image: ghcr.io/<YOUR_GITHUB_USERNAME>/dispatch-api-java:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: "jdbc:postgresql://postgres:5432/towdispatch"
+          envFrom:
+            - secretRef:
+                name: postgres-secret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dispatch-api
+  namespace: tow-dispatch
+spec:
+  selector:
+    app: dispatch-api
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+  type: ClusterIP
